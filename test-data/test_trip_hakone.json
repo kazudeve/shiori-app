@@ -1,0 +1,453 @@
+{
+  "schemaVersion": 1,
+  "project": {
+    "id": "40813767-ce3a-4d42-a924-71db0a280bea",
+    "contents": {
+      "basic_info": {
+        "title": "箱根温泉旅行",
+        "subtitle": "友達4人で1泊2日",
+        "startDate": "2026-12-12",
+        "endDate": "2026-12-13"
+      },
+      "participants": {
+        "categories": [
+          {
+            "id": "6a544681-bbdc-40a0-b580-0447f75a52b5",
+            "title": "全員",
+            "items": [
+              {
+                "id": "8431d08b-793a-4084-a135-1f342b47e86b",
+                "name": "かずや",
+                "note": "幹事",
+                "contact": "",
+                "attendanceStatus": 1
+              },
+              {
+                "id": "61001e0e-8908-4661-a6e5-5ea2a5060960",
+                "name": "田中健太",
+                "note": "車を出してくれる",
+                "contact": "",
+                "attendanceStatus": 1
+              },
+              {
+                "id": "ec9e8428-f78a-4963-8305-64371991c338",
+                "name": "佐藤美咲",
+                "note": "",
+                "contact": "",
+                "attendanceStatus": 1
+              },
+              {
+                "id": "8980b4c8-4de0-494b-a097-436cad71feeb",
+                "name": "鈴木翔太",
+                "note": "13日は昼から合流",
+                "contact": "",
+                "attendanceStatus": 0
+              }
+            ]
+          }
+        ]
+      },
+      "locations": {
+        "categories": [
+          {
+            "id": "cf1cd76b-46a2-473a-ac26-05c4139772b0",
+            "title": "行く場所",
+            "items": [
+              {
+                "id": "3ce03e4e-a241-40d2-840f-6453cb5b6a4c",
+                "name": "箱根湯本駅",
+                "address": "神奈川県足柄下郡箱根町湯本",
+                "url": "https://www.google.com/maps/search/?api=1&query=%E7%AE%B1%E6%A0%B9%E6%B9%AF%E6%9C%AC%E9%A7%85",
+                "note": "集合場所。ロマンスカー到着ホーム側"
+              },
+              {
+                "id": "0474dbe1-a4b2-455b-8b1d-5ae0498c79c1",
+                "name": "大涌谷",
+                "address": "神奈川県足柄下郡箱根町仙石原1251",
+                "url": "https://www.hakonenavi.jp/",
+                "note": "黒たまごを買う。強風時はロープウェイ運休あり"
+              },
+              {
+                "id": "b0b5b681-49f9-4e1c-9e82-b68bf8c8f823",
+                "name": "箱根彫刻の森美術館",
+                "address": "神奈川県足柄下郡箱根町二ノ平1121",
+                "url": "https://www.hakone-oam.or.jp/",
+                "note": "開館9:00〜17:00（最終入館16:30）"
+              },
+              {
+                "id": "38bb42d5-1102-49c8-b01e-48a8a0382d90",
+                "name": "箱根神社",
+                "address": "神奈川県足柄下郡箱根町元箱根80-1",
+                "url": "https://hakonejinja.or.jp/",
+                "note": "平和の鳥居は芦ノ湖側"
+              },
+              {
+                "id": "dc23fe7a-05db-42a8-87f6-5523b661e40e",
+                "name": "箱根湯寮",
+                "address": "神奈川県足柄下郡箱根町塔之沢90-42",
+                "url": "https://www.hakoneyuryo.jp/",
+                "note": "2日目の日帰り温泉。タオルレンタルあり"
+              },
+              {
+                "id": "ae9c33b5-d0de-406a-bc7d-a06de922f999",
+                "name": "新宿駅 小田急線ロマンスカー乗り場",
+                "address": "東京都新宿区西新宿1-1-3",
+                "url": "https://www.odakyu.jp/",
+                "note": "西口地下の特急ホームから発車"
+              }
+            ]
+          }
+        ]
+      },
+      "schedule": {
+        "categories": [
+          {
+            "id": "0923bae4-4743-4d13-bb07-f4d793f198a6",
+            "title": "1日目（12/12 土）",
+            "items": [
+              {
+                "id": "cbf14c14-6f80-4b54-a0b3-83783200847d",
+                "date": "2026-12-12",
+                "startTime": "08:00",
+                "endTime": "08:30",
+                "location": "",
+                "locationUrl": "",
+                "locationId": "ae9c33b5-d0de-406a-bc7d-a06de922f999",
+                "description": "新宿駅に集合。ロマンスカーの切符は事前にe-Romancecarで購入済み"
+              },
+              {
+                "id": "5116305c-ad3b-4794-b4e5-ca10b12ac2f7",
+                "date": "2026-12-12",
+                "startTime": "08:30",
+                "endTime": "10:00",
+                "location": "",
+                "locationUrl": "",
+                "locationId": null,
+                "description": "移動"
+              },
+              {
+                "id": "08832074-47c2-4bb9-86f9-db1fbc40c072",
+                "date": "2026-12-12",
+                "startTime": "10:15",
+                "endTime": "11:00",
+                "location": "",
+                "locationUrl": "",
+                "locationId": "3ce03e4e-a241-40d2-840f-6453cb5b6a4c",
+                "description": "箱根湯本駅でフリーパス確認と荷物整理"
+              },
+              {
+                "id": "af90e265-3982-48e8-a491-c09b3c34f205",
+                "date": "2026-12-12",
+                "startTime": "12:00",
+                "endTime": "13:30",
+                "location": "",
+                "locationUrl": "",
+                "locationId": "0474dbe1-a4b2-455b-8b1d-5ae0498c79c1",
+                "description": "大涌谷で昼食と黒たまご"
+              },
+              {
+                "id": "9f26e7a4-e0a4-477f-b794-77169fc2a4fb",
+                "date": "2026-12-12",
+                "startTime": "14:30",
+                "endTime": "16:30",
+                "location": "",
+                "locationUrl": "",
+                "locationId": "b0b5b681-49f9-4e1c-9e82-b68bf8c8f823",
+                "description": "彫刻の森美術館を見学"
+              },
+              {
+                "id": "54d34808-484e-46bc-80bf-62b1c9c22299",
+                "date": "2026-12-12",
+                "startTime": "18:00",
+                "endTime": "20:00",
+                "location": "宿（箱根湯本）",
+                "locationUrl": "",
+                "locationId": null,
+                "description": "夕食は宿で鍋パーティー"
+              }
+            ]
+          },
+          {
+            "id": "ee8fb120-e6f3-4570-bb1a-f7b9a713cdce",
+            "title": "2日目（12/13 日）",
+            "items": [
+              {
+                "id": "99bba5c3-7f2f-41c7-9b53-d46991d7eb0d",
+                "date": "2026-12-13",
+                "startTime": "09:30",
+                "endTime": "11:00",
+                "location": "",
+                "locationUrl": "",
+                "locationId": "38bb42d5-1102-49c8-b01e-48a8a0382d90",
+                "description": "箱根神社を参拝。翔太はここから合流"
+              },
+              {
+                "id": "81b80aaf-1841-40c2-afdf-143c862a0074",
+                "date": "2026-12-13",
+                "startTime": "11:00",
+                "endTime": "11:40",
+                "location": "",
+                "locationUrl": "",
+                "locationId": null,
+                "description": "移動"
+              },
+              {
+                "id": "5a0d9a98-6450-4ae7-b2cf-e4b0036c6587",
+                "date": "2026-12-13",
+                "startTime": "12:00",
+                "endTime": "14:00",
+                "location": "",
+                "locationUrl": "",
+                "locationId": "dc23fe7a-05db-42a8-87f6-5523b661e40e",
+                "description": "箱根湯寮で日帰り温泉"
+              },
+              {
+                "id": "866a0bc2-0c9d-45ba-983c-81de50ca6b0a",
+                "date": "2026-12-13",
+                "startTime": "16:00",
+                "endTime": "17:30",
+                "location": "",
+                "locationUrl": "",
+                "locationId": null,
+                "description": "移動"
+              },
+              {
+                "id": "7e6839d0-91bf-4b0b-a41e-3aca5f3a430a",
+                "date": "2026-12-13",
+                "startTime": "17:30",
+                "endTime": "",
+                "location": "新宿駅",
+                "locationUrl": "",
+                "locationId": null,
+                "description": "新宿駅で解散"
+              }
+            ]
+          }
+        ]
+      },
+      "budget": {
+        "categories": [
+          {
+            "id": "44684430-0d1e-4af5-8d16-476f350cb293",
+            "title": "交通費",
+            "items": [
+              {
+                "id": "9712ff98-0cb9-492b-9c5c-7d02d075807f",
+                "name": "箱根フリーパス（新宿発・2日間）",
+                "amount": 24500,
+                "note": "4人分まとめて購入。1人あたり端数は幹事負担",
+                "payerId": "8431d08b-793a-4084-a135-1f342b47e86b",
+                "paymentStatus": 1,
+                "splitParticipantIds": [
+                  "8431d08b-793a-4084-a135-1f342b47e86b",
+                  "61001e0e-8908-4661-a6e5-5ea2a5060960",
+                  "ec9e8428-f78a-4963-8305-64371991c338",
+                  "8980b4c8-4de0-494b-a097-436cad71feeb"
+                ]
+              },
+              {
+                "id": "d3779554-b2fc-4087-afe3-f735a489972a",
+                "name": "ロマンスカー特急券",
+                "amount": 9880,
+                "note": "往復・4人分",
+                "payerId": "8431d08b-793a-4084-a135-1f342b47e86b",
+                "paymentStatus": 1,
+                "splitParticipantIds": [
+                  "8431d08b-793a-4084-a135-1f342b47e86b",
+                  "61001e0e-8908-4661-a6e5-5ea2a5060960",
+                  "ec9e8428-f78a-4963-8305-64371991c338",
+                  "8980b4c8-4de0-494b-a097-436cad71feeb"
+                ]
+              }
+            ]
+          },
+          {
+            "id": "8ce42dd5-e3c3-4065-87b2-36ee7159f6b0",
+            "title": "宿・食事",
+            "items": [
+              {
+                "id": "f0dd95aa-938e-485f-962f-a8b823604748",
+                "name": "宿代（1泊・4人）",
+                "amount": 52000,
+                "note": "チェックイン時に支払い",
+                "payerId": "61001e0e-8908-4661-a6e5-5ea2a5060960",
+                "paymentStatus": 0,
+                "splitParticipantIds": [
+                  "8431d08b-793a-4084-a135-1f342b47e86b",
+                  "61001e0e-8908-4661-a6e5-5ea2a5060960",
+                  "ec9e8428-f78a-4963-8305-64371991c338",
+                  "8980b4c8-4de0-494b-a097-436cad71feeb"
+                ]
+              },
+              {
+                "id": "735571c2-66a4-4ad7-9456-0da7b75e80fa",
+                "name": "鍋の材料",
+                "amount": 8000,
+                "note": "湯本駅前のスーパーで購入予定",
+                "payerId": "ec9e8428-f78a-4963-8305-64371991c338",
+                "paymentStatus": 0,
+                "splitParticipantIds": [
+                  "8431d08b-793a-4084-a135-1f342b47e86b",
+                  "61001e0e-8908-4661-a6e5-5ea2a5060960",
+                  "ec9e8428-f78a-4963-8305-64371991c338"
+                ]
+              },
+              {
+                "id": "a2128042-dd64-4aa4-a495-2ec5a00b9ca2",
+                "name": "大涌谷 黒たまご",
+                "amount": 500,
+                "note": "お土産用。割り勘対象は未選択のままにする例",
+                "payerId": "8431d08b-793a-4084-a135-1f342b47e86b",
+                "paymentStatus": 0,
+                "splitParticipantIds": []
+              }
+            ]
+          }
+        ]
+      },
+      "packing_list": {
+        "categories": [
+          {
+            "id": "83fc3a15-66e8-44ce-a73f-3d7c57f5fadf",
+            "title": "共通の持ち物",
+            "items": [
+              {
+                "id": "ceae2f25-456c-4cca-b869-2016671fe47f",
+                "name": "鍋セット",
+                "quantity": 1,
+                "unit": "式",
+                "note": "宿のキッチン用",
+                "assigneeId": "ec9e8428-f78a-4963-8305-64371991c338",
+                "checked": 0
+              },
+              {
+                "id": "cb38d8b5-563b-4440-a684-97dceeb96f40",
+                "name": "トランプ・カードゲーム",
+                "quantity": 1,
+                "unit": "個",
+                "note": "",
+                "assigneeId": "8980b4c8-4de0-494b-a097-436cad71feeb",
+                "checked": 0
+              },
+              {
+                "id": "1a4cdeb4-9b5f-414d-8af5-30ca6ea37eb5",
+                "name": "常備薬",
+                "quantity": 1,
+                "unit": "袋",
+                "note": "酔い止めも入れる",
+                "assigneeId": "8431d08b-793a-4084-a135-1f342b47e86b",
+                "checked": 1
+              }
+            ]
+          },
+          {
+            "id": "cf5bb2bf-9862-445c-8802-a0bcf12231fa",
+            "title": "個人",
+            "items": [
+              {
+                "id": "b15f24b4-ee3a-4bd5-9593-39922450bb41",
+                "name": "着替え",
+                "quantity": 1,
+                "unit": "セット",
+                "note": "温泉用のタオルは宿と湯寮でレンタル可",
+                "assigneeId": null,
+                "checked": 0
+              },
+              {
+                "id": "c4e08d9b-67aa-40be-92e9-63f5a86302c1",
+                "name": "モバイルバッテリー",
+                "quantity": 1,
+                "unit": "個",
+                "note": "",
+                "assigneeId": null,
+                "checked": 0
+              }
+            ]
+          }
+        ]
+      },
+      "meals": {
+        "categories": [
+          {
+            "id": "cf570040-5768-49eb-98ac-9a97877a053a",
+            "title": "1日目 夜",
+            "items": [
+              {
+                "id": "692c6606-4019-4b55-a4c2-1d4af063d8f7",
+                "name": "寄せ鍋",
+                "quantity": 4,
+                "unit": "人前",
+                "note": "材料は現地調達。締めはうどん",
+                "ingredients": [
+                  "白菜",
+                  "豚肉",
+                  "鶏肉",
+                  "しいたけ",
+                  "ねぎ",
+                  "鍋つゆ",
+                  "うどん"
+                ]
+              }
+            ]
+          }
+        ]
+      },
+      "tasks": {
+        "categories": [
+          {
+            "id": "6072a0c0-c64d-46a1-b70d-a9e0f000d4d3",
+            "title": "出発前の準備",
+            "items": [
+              {
+                "id": "9e000731-d968-47dd-932d-eac3de83ec7f",
+                "name": "宿の予約確定と支払い方法の確認",
+                "note": "予約サイトのマイページで確認",
+                "assigneeId": "8431d08b-793a-4084-a135-1f342b47e86b",
+                "deadline": "2026-12-05",
+                "completed": 1
+              },
+              {
+                "id": "12a7d215-f410-46e1-a3ae-9e2fdaa47ea0",
+                "name": "フリーパスと特急券の購入",
+                "note": "e-Romancecarで購入",
+                "assigneeId": "8431d08b-793a-4084-a135-1f342b47e86b",
+                "deadline": "2026-12-10",
+                "completed": 0
+              },
+              {
+                "id": "478b991f-6b98-43d5-bbb3-6887500d1392",
+                "name": "大涌谷ロープウェイの運行状況チェック",
+                "note": "前日に箱根ナビで確認。強風時はバスに切替",
+                "assigneeId": "61001e0e-8908-4661-a6e5-5ea2a5060960",
+                "deadline": "2026-12-11",
+                "completed": 0
+              }
+            ]
+          }
+        ]
+      },
+      "memo": {
+        "categories": [
+          {
+            "id": "fbfcd0db-2068-4fa1-b2d5-3121c7b2d0a3",
+            "title": "連絡・注意",
+            "items": [
+              {
+                "id": "d2e16986-aeef-4ebf-ae9d-7a417b073276",
+                "title": "集合の注意",
+                "body": "新宿駅は混雑するので、発車30分前には全員ホーム側に集合。遅れそうな場合はグループLINEで連絡すること。",
+                "priority": 1
+              },
+              {
+                "id": "8255b994-92dd-45f2-8deb-d2edbef93eb5",
+                "title": "雨天時プラン",
+                "body": "雨の場合は彫刻の森美術館を早めに切り上げ、箱根湯寮の滞在を長くする。箱根ナビで最新の運行情報を確認。",
+                "priority": 0
+              }
+            ]
+          }
+        ]
+      }
+    }
+  }
+}
