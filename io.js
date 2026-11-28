@@ -118,11 +118,14 @@ async function openProject(){
   }
   body += "<p style=\"margin-top:.9rem\"><label for=\"driveUrlInput\" style=\"font-weight:700\">別のDriveファイルを開く</label></p>" +
     "<p class=\"theme-note\">開きたいファイルの共有リンクを貼り付けてください（ファイルIDだけでも開けます）。ファイルが「リンクを知っている全員（閲覧者）」に共有されている必要があります。</p>" +
-    "<p><input type=\"url\" id=\"driveUrlInput\" placeholder=\"https://drive.google.com/file/d/...\" autocomplete=\"off\" style=\"width:100%;box-sizing:border-box\"></p>";
+    "<p><input type=\"url\" id=\"driveUrlInput\" placeholder=\"https://drive.google.com/file/d/...\" autocomplete=\"off\" style=\"width:100%;box-sizing:border-box\"></p>" +
+    "<p style=\"margin-top:.9rem\"><strong>Driveから選んで開く</strong></p>" +
+    "<p class=\"theme-note\">編集してDriveへ保存したい場合はこちら。Googleログインのうえでファイルを選ぶと、そのファイルへ保存できるようになります。見るだけなら上のリンク貼り付けで十分です。</p>";
   var buttons = [{ label: "キャンセル" }, { label: "ファイルを選ぶ", onClick: function(){ openProjectFromFile(); } }];
   if (src){
     buttons.push({ label: "前回のファイルを最新版に更新", onClick: function(){ reloadDriveSource(); } });
   }
+  buttons.push({ label: "Driveから選んで開く", onClick: function(){ openFromDrivePicker(); } });
   buttons.push({ label: "このリンクで開く", primary: true, onClick: function(){
     var v = (document.getElementById("driveUrlInput") || {}).value || "";
     openFromDriveLink(v);
@@ -350,7 +353,7 @@ function buildAccountArea(){
     area.appendChild(p);
     if (state.driveFileId){
       var s = document.createElement("p"); s.className = "theme-note";
-      s.textContent = state.driveCanEdit === null ? "開いているDriveファイルの編集権限は未確認です。" : (state.driveCanEdit ? "開いているDriveファイルは編集できます（「保存」でDriveに上書きされます）。" : "開いているDriveファイルは閲覧のみです（編集権限がありません）。");
+      s.textContent = state.driveCanEdit === null ? "開いているDriveファイルの編集権限を確認できませんでした。保存したい場合は「JSONを開く」→「Driveから選んで開く」で開き直してください。" : (state.driveCanEdit ? "開いているDriveファイルは編集できます（「保存」でDriveに上書きされます）。" : "開いているDriveファイルは閲覧のみです（編集権限がありません）。");
       area.appendChild(s);
     }
     var b = document.createElement("button"); b.type = "button"; b.textContent = "ログアウト"; b.style.width = "100%";
@@ -382,6 +385,15 @@ async function saveToDriveFlow(){
   try { meta = await fetchDriveMetaAuth(state.driveFileId); }
   catch(e){
     if (e && e.tokenExpired) return await saveToDriveFlow();
+    if (e && e.drivePermission){
+      return await new Promise(function(resolve){
+        showModal("まだ保存の連携ができていません", "<p>このファイルは、アプリから保存できる状態になっていません。「JSONを開く」→「Driveから選んで開く」で開き直すと、保存できるようになります。</p>", [
+          { label: "キャンセル", onClick: function(){ resolve("abort"); } },
+          { label: "この端末に保存", onClick: function(){ resolve("local"); } },
+          { label: "開き直す", primary: true, onClick: function(){ openProject(); resolve("done"); } }
+        ]);
+      });
+    }
     showModal("保存できませんでした", "<p>Driveのファイル情報を取得できませんでした。通信環境を確認してください。</p>", [{label:"閉じる"}]);
     return "abort";
   }
@@ -431,4 +443,43 @@ async function uploadToDrive(){
     }
     return "abort";
   }
+}
+
+/* ============ Google Picker（編集したい人向けの開き方） ============ */
+/* drive.file スコープでは、Pickerで選んだファイルだけがアプリの読み書き対象になる */
+var pickerLoaded = false;
+function loadPickerApi(){
+  return new Promise(function(resolve){
+    if (pickerLoaded){ resolve(true); return; }
+    if (!window.gapi){ resolve(false); return; }
+    try {
+      gapi.load("picker", { callback: function(){ pickerLoaded = true; resolve(true); }, onerror: function(){ resolve(false); } });
+    } catch(e){ resolve(false); }
+  });
+}
+async function openFromDrivePicker(){
+  var tok = await requestDriveToken(true);
+  if (!tok){ showModal("ログインできませんでした", "<p>Googleログインが完了しませんでした。</p>", [{label:"閉じる"}]); return; }
+  await fetchDriveUserEmail();
+  var ok = await loadPickerApi();
+  if (!ok || !window.google || !google.picker){
+    showModal("準備ができていません", "<p>ファイル選択画面の読み込みに失敗しました。通信環境を確認して、もう一度お試しください。</p>", [{label:"閉じる"}]);
+    return;
+  }
+  var view = new google.picker.DocsView(google.picker.ViewId.DOCS);
+  view.setMimeTypes("application/json");
+  view.setMode(google.picker.DocsViewMode.LIST);
+  var picker = new google.picker.PickerBuilder()
+    .setAppId("640304500735")
+    .setOAuthToken(driveAccessToken)
+    .setDeveloperKey(DRIVE_API_KEY)
+    .addView(view)
+    .setTitle("Trip-Plannerで開くJSONファイルを選んでください")
+    .setCallback(function(data){
+      if (data && data.action === google.picker.Action.PICKED && data.docs && data.docs[0]){
+        openFromDriveById(data.docs[0].id);
+      }
+    })
+    .build();
+  picker.setVisible(true);
 }
