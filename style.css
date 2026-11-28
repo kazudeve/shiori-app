@@ -341,7 +341,3 @@ p.hint{color:var(--ink2)}
 .item-sheet-foot #itemSheetDelete{flex:0 0 auto}
 @media (max-width:560px){ main{padding:.7rem .7rem 3.5rem} .card{padding:1rem .85rem} }
 
-/* 閲覧モード（Driveファイルの編集権限なし）：入力欄を操作不可にする */
-body.view-only #main input,
-body.view-only #main textarea,
-body.view-only #main select{pointer-events:none;opacity:.6}

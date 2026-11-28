@@ -66,7 +66,6 @@ function buildMoreSheet(){
     b.addEventListener("click", function(){ applyBgTheme(t.id); });
     tl.appendChild(b);
   });
-  if (typeof buildAccountArea === "function") buildAccountArea();
 }
 function openMoreSheet(){ buildMoreSheet(); document.getElementById("moreBack").classList.add("open"); }
 function closeMoreSheet(){ document.getElementById("moreBack").classList.remove("open"); }
@@ -75,7 +74,7 @@ document.getElementById("moreClose").addEventListener("click", closeMoreSheet);
 function updateFab(){
   var fab = document.getElementById("fabBtn"); if (!fab) return;
   var key = state.activeTab;
-  var isContent = CONTENT_KEYS.indexOf(key) >= 0 && key !== "basic_info" && !state.driveViewOnly;
+  var isContent = CONTENT_KEYS.indexOf(key) >= 0 && key !== "basic_info";
   fab.hidden = !isContent;
   if (isContent) fab.setAttribute("aria-label", (CONTENT_LABELS[key]||"") + "にカテゴリやアイテムを追加");
 }
@@ -136,10 +135,6 @@ document.getElementById("fabBtn").addEventListener("click", function(){
 /* ============ アイテム編集ボトムシート（同時に開くのは1つだけ。閉じるとリスト表示に戻る） ============ */
 var sheetState = null;
 function openItemSheet(key, catId, itemId){
-  if (state.driveViewOnly){
-    showModal("閲覧モードです", "<p>このDriveファイルへの編集権限がないため、内容の変更はできません。</p>", [{label:"閉じる"}]);
-    return;
-  }
   sheetState = { key:key, catId:catId, itemId:itemId };
   buildItemSheet();
   var b = document.getElementById("itemSheetBack");

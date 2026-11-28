@@ -16,14 +16,10 @@ function render(){
   renderHeaderOnly();
   var main = document.getElementById("main"); main.innerHTML = "";
   var banner = document.getElementById("banner");
-  document.body.classList.toggle("view-only", !!state.driveViewOnly);
   if (state.readOnly){
     banner.hidden = false;
     banner.textContent = "このファイルは新しい形式（schemaVersion が 1 より大きい）です。データを壊さないため、編集・保存はできません。アプリの更新版で開いてください。";
-  } else if (state.driveViewOnly){
-    banner.hidden = false;
-    banner.textContent = "閲覧モードです。このDriveファイルへの編集権限がないため、内容の変更はできません。";
-  } else if (!contents().basic_info.title.trim()){
+    } else if (!contents().basic_info.title.trim()){
     banner.hidden = false;
     banner.textContent = "基本情報のタイトルが未入力です。タイトルだけは必須です（他の項目は空でも保存できます）。";
   } else { banner.hidden = true; }
