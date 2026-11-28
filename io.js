@@ -108,17 +108,17 @@ async function openProject(){
   var body = "<p>ファイルから開くか、Google Driveの共有リンクから開けます。</p>";
   if (src){
     body += "<p style=\"margin-top:.7rem\"><strong>前回Driveから開いたファイル</strong>：" + esc(src.name || "（名前なし）") + "</p>" +
-      "<p class=\"theme-note\">下のURLをブックマークしておくと、開くだけでこのファイルの最新版が読み込まれます。</p>" +
+      "<p class=\"theme-note\"><strong>このしおり専用のURL</strong>です。開くと常に最新版が表示されます。みんなに共有するときも、このURLを送ればOKです。</p>" +
       "<p><input type=\"text\" readonly value=\"" + esc(driveBookmarkUrl(src.id)) + "\" onclick=\"this.select()\" style=\"width:100%;box-sizing:border-box\"></p>";
   }
-  body += "<p style=\"margin-top:.7rem\"><label for=\"driveUrlInput\" style=\"font-weight:700\">Google Driveの共有リンク</label></p>" +
-    "<p><input type=\"url\" id=\"driveUrlInput\" placeholder=\"https://drive.google.com/file/d/...\" autocomplete=\"off\" style=\"width:100%;box-sizing:border-box\"></p>" +
-    "<p class=\"theme-note\">Drive側でファイルが「リンクを知っている全員（閲覧者）」に共有されている必要があります。リンクの代わりにファイルIDだけを貼っても開けます。</p>";
+  body += "<p style=\"margin-top:.9rem\"><label for=\"driveUrlInput\" style=\"font-weight:700\">別のDriveファイルを開く</label></p>" +
+    "<p class=\"theme-note\">開きたいファイルの共有リンクを貼り付けてください（ファイルIDだけでも開けます）。ファイルが「リンクを知っている全員（閲覧者）」に共有されている必要があります。</p>" +
+    "<p><input type=\"url\" id=\"driveUrlInput\" placeholder=\"https://drive.google.com/file/d/...\" autocomplete=\"off\" style=\"width:100%;box-sizing:border-box\"></p>";
   var buttons = [{ label: "キャンセル" }, { label: "ファイルを選ぶ", onClick: function(){ openProjectFromFile(); } }];
   if (src){
-    buttons.push({ label: "前回のDriveファイルを再読み込み", onClick: function(){ reloadDriveSource(); } });
+    buttons.push({ label: "前回のファイルを最新版に更新", onClick: function(){ reloadDriveSource(); } });
   }
-  buttons.push({ label: "Driveリンクで開く", primary: true, onClick: function(){
+  buttons.push({ label: "このリンクで開く", primary: true, onClick: function(){
     var v = (document.getElementById("driveUrlInput") || {}).value || "";
     openFromDriveLink(v);
   } });
