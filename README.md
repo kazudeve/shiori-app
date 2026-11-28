@@ -29,3 +29,10 @@ https://kazudeve.github.io/shiori-app/
 | pdf.js | PDF構成と生成（pdf-lib + fontkit） |
 | init.js | 初期化 |
 | ui.js | 背景テーマ・下部ナビ・ボトムシート |
+
+## ドキュメント・テストデータ
+
+| フォルダ | 内容 |
+|---|---|
+| docs/ | 仕様書・設計書（予定作成アプリ Ver 1.0.1）、正式JSONスキーマ v1（schema_v1.json） |
+| test-data/ | テスト用の旅行データ（箱根旅行、サンプルプロジェクト）。アプリの「JSONを開く」から読み込めます |
