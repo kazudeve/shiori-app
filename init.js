@@ -33,4 +33,6 @@ document.getElementById("fileInput").addEventListener("change", function(e){
     document.getElementById("stDirty").innerHTML = '<span class="dirty">● 復旧したデータは未保存です（JSONで保存してください）</span>';
   }
   render();
+  var urlDriveId = driveIdFromUrl();
+  if (urlDriveId) openFromDriveById(urlDriveId);
 })();

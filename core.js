@@ -310,7 +310,7 @@ function autosave(){
 }
 function markDirty(){
   if (draftState) return; // 下書き入力中は実データを汚さない（自動保存もしない）
-  state.dirty = true;
+  state.dirty = true; state.driveSourceClean = false;
   document.getElementById("stDirty").innerHTML = '<span class="dirty">● 未保存の変更があります</span>';
   autosave();
 }
@@ -318,7 +318,7 @@ var autosaveTimer = null;
 function markDirtySoon(){
   if (draftState) return; // 下書き入力中は実データを汚さない（自動保存もしない）
   // 入力途中（inputイベント）用：未保存表示は即時、自動保存は少し待ってまとめる
-  state.dirty = true;
+  state.dirty = true; state.driveSourceClean = false;
   document.getElementById("stDirty").innerHTML = '<span class="dirty">● 未保存の変更があります</span>';
   if (autosaveTimer) clearTimeout(autosaveTimer);
   autosaveTimer = setTimeout(autosave, 500);

@@ -104,19 +104,34 @@ async function saveProject(asNew){
   showModal("ダウンロードで保存しました", "<p>ダウンロードフォルダなどにJSONが保存されます。保存されたファイルが正本です。</p>", [{label:"閉じる"}]);
 }
 async function openProject(){
-  showModal("JSONを開く",
-    "<p>ファイルから開くか、Google Driveの共有リンクから開けます。</p>" +
-    "<p style=\"margin-top:.7rem\"><label for=\"driveUrlInput\" style=\"font-weight:700\">Google Driveの共有リンク</label></p>" +
+  var src = loadDriveSource();
+  var body = "<p>ファイルから開くか、Google Driveの共有リンクから開けます。</p>";
+  if (src){
+    body += "<p style=\"margin-top:.7rem\"><strong>前回Driveから開いたファイル</strong>：" + esc(src.name || "（名前なし）") + "</p>" +
+      "<p class=\"theme-note\">下のURLをブックマークしておくと、開くだけでこのファイルの最新版が読み込まれます。</p>" +
+      "<p><input type=\"text\" readonly value=\"" + esc(driveBookmarkUrl(src.id)) + "\" onclick=\"this.select()\" style=\"width:100%;box-sizing:border-box\"></p>";
+  }
+  body += "<p style=\"margin-top:.7rem\"><label for=\"driveUrlInput\" style=\"font-weight:700\">Google Driveの共有リンク</label></p>" +
     "<p><input type=\"url\" id=\"driveUrlInput\" placeholder=\"https://drive.google.com/file/d/...\" autocomplete=\"off\" style=\"width:100%;box-sizing:border-box\"></p>" +
-    "<p class=\"theme-note\">Drive側でファイルが「リンクを知っている全員（閲覧者）」に共有されている必要があります。リンクの代わりにファイルIDだけを貼っても開けます。</p>",
-    [
-      { label: "キャンセル" },
-      { label: "ファイルを選ぶ", onClick: function(){ openProjectFromFile(); } },
-      { label: "Driveリンクで開く", primary: true, onClick: function(){
-          var v = (document.getElementById("driveUrlInput") || {}).value || "";
-          openFromDriveLink(v);
-        } }
-    ]);
+    "<p class=\"theme-note\">Drive側でファイルが「リンクを知っている全員（閲覧者）」に共有されている必要があります。リンクの代わりにファイルIDだけを貼っても開けます。</p>";
+  var buttons = [{ label: "キャンセル" }, { label: "ファイルを選ぶ", onClick: function(){ openProjectFromFile(); } }];
+  if (src){
+    buttons.push({ label: "前回のDriveファイルを再読み込み", onClick: function(){ reloadDriveSource(); } });
+  }
+  buttons.push({ label: "Driveリンクで開く", primary: true, onClick: function(){
+    var v = (document.getElementById("driveUrlInput") || {}).value || "";
+    openFromDriveLink(v);
+  } });
+  showModal("JSONを開く", body, buttons);
+}
+function reloadDriveSource(){
+  var src = loadDriveSource();
+  if (!src) return;
+  if (state.dirty && state.driveSourceClean !== true){
+    confirmModal("再読み込みの確認", "<p>未保存の変更があります。再読み込みすると、現在の編集内容はDrive上の最新版で上書きされます。よろしいですか？</p>", function(){ openFromDriveById(src.id); });
+    return;
+  }
+  openFromDriveById(src.id);
 }
 async function openProjectFromFile(){
   if (window.showOpenFilePicker){
@@ -134,6 +149,24 @@ async function openProjectFromFile(){
 /* ============ Google Drive共有リンクから開く ============ */
 /* APIキーは Google Cloud 側で「kazudeve.github.io からのアクセスのみ」「Drive API のみ」に制限済みの公開用キー */
 var DRIVE_API_KEY = "AIzaSyB7o1mhFkqATJZbJ3MFV3GnvifaKiRSwtM";
+var DRIVE_SOURCE_KEY = "shiori-drive-source-v1";
+function loadDriveSource(){
+  try { var s = JSON.parse(localStorage.getItem(DRIVE_SOURCE_KEY) || "null"); if (s && s.id) return s; } catch(e){}
+  return null;
+}
+function saveDriveSource(id, name){
+  try { localStorage.setItem(DRIVE_SOURCE_KEY, JSON.stringify({ id: id, name: name || "" })); } catch(e){}
+}
+function driveBookmarkUrl(id){
+  return location.href.split(/[?#]/)[0] + "?drive=" + encodeURIComponent(id);
+}
+function driveIdFromUrl(){
+  try {
+    var v = new URLSearchParams(location.search).get("drive");
+    if (v) return extractDriveFileId(v);
+  } catch(e){}
+  return null;
+}
 function extractDriveFileId(text){
   var s = (text || "").trim();
   if (!s) return null;
@@ -150,6 +183,9 @@ async function openFromDriveLink(linkText){
     showModal("リンクを確認してください", "<p>Google Driveの共有リンクを貼ってください。ファイルIDだけでも開けます。</p>", [{label:"閉じる"}]);
     return;
   }
+  openFromDriveById(id);
+}
+async function openFromDriveById(id){
   showModal("読み込み中", "<p>Google Driveからファイルを取得しています…</p>", []);
   try {
     var metaRes = await fetch("https://www.googleapis.com/drive/v3/files/" + encodeURIComponent(id) + "?fields=name,mimeType&key=" + DRIVE_API_KEY);
@@ -164,7 +200,10 @@ async function openFromDriveLink(linkText){
     if (!res.ok) throw driveHttpError(res.status);
     var text = await res.text();
     closeModal();
-    loadFromText(text, null, meta.name || "Driveのファイル");
+    if (loadFromText(text, null, meta.name || "Driveのファイル")){
+      saveDriveSource(id, meta.name || "");
+      state.driveSourceClean = true;
+    }
   } catch(e){
     closeModal();
     if (e && e.drivePermission){
@@ -196,8 +235,10 @@ function loadFromText(text, handle, name){
       showModal("開きました", "<p>「"+esc(name||"JSON")+"」を読み込みました。不足していたコンテンツは自動で補われています。</p>", [{label:"閉じる"}]);
     }
     render();
+    return true;
   } catch(e){
     showModal("開けませんでした", "<p>JSONとして読み込めませんでした："+esc(e.message||e)+"</p>", [{label:"閉じる"}]);
+    return false;
   }
 }
 function newProject(){
