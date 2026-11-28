@@ -109,7 +109,8 @@ async function openProject(){
   if (src){
     body += "<p style=\"margin-top:.7rem\"><strong>前回Driveから開いたファイル</strong>：" + esc(src.name || "（名前なし）") + "</p>" +
       "<p class=\"theme-note\"><strong>このしおり専用のURL</strong>です。開くと常に最新版が表示されます。みんなに共有するときも、このURLを送ればOKです。</p>" +
-      "<p><input type=\"text\" readonly value=\"" + esc(driveBookmarkUrl(src.id)) + "\" onclick=\"this.select()\" style=\"width:100%;box-sizing:border-box\"></p>";
+      "<p class=\"bookmark-url\">" + esc(driveBookmarkUrl(src.id)) + "</p>" +
+      "<p><button type=\"button\" id=\"copyBookmarkBtn\">このURLをコピー</button></p>";
   }
   body += "<p style=\"margin-top:.9rem\"><label for=\"driveUrlInput\" style=\"font-weight:700\">別のDriveファイルを開く</label></p>" +
     "<p class=\"theme-note\">開きたいファイルの共有リンクを貼り付けてください（ファイルIDだけでも開けます）。ファイルが「リンクを知っている全員（閲覧者）」に共有されている必要があります。</p>" +
@@ -123,6 +124,12 @@ async function openProject(){
     openFromDriveLink(v);
   } });
   showModal("JSONを開く", body, buttons);
+  var cb = document.getElementById("copyBookmarkBtn");
+  if (cb && src) cb.addEventListener("click", async function(){
+    try { await navigator.clipboard.writeText(driveBookmarkUrl(src.id)); cb.textContent = "コピーしました"; }
+    catch(e){ cb.textContent = "コピーできませんでした（URLを長押し／選択してコピーしてください）"; }
+    setTimeout(function(){ cb.textContent = "このURLをコピー"; }, 2500);
+  });
 }
 function reloadDriveSource(){
   var src = loadDriveSource();

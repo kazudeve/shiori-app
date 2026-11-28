@@ -341,3 +341,6 @@ p.hint{color:var(--ink2)}
 .item-sheet-foot #itemSheetDelete{flex:0 0 auto}
 @media (max-width:560px){ main{padding:.7rem .7rem 3.5rem} .card{padding:1rem .85rem} }
 
+
+/* しおり専用URLの表示（入力欄と誤認しないためのテキスト表示） */
+.bookmark-url{word-break:break-all;background:var(--surface2);border:1px solid var(--line);border-radius:.6rem;padding:.55rem .7rem;font-size:.85rem;color:var(--ink)}
