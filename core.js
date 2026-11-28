@@ -46,6 +46,10 @@ var state = {
   data: null,            // {schemaVersion, project}
   fileHandle: null,
   fileName: "",
+  driveFileId: null,       // Driveから開いたファイルのID（それ以外は null）
+  driveModifiedTime: "",   // Drive側の最終更新時刻（読み込み時点、競合検出用）
+  driveCanEdit: null,      // ログイン中ユーザーの編集可否（未判定は null）
+  driveViewOnly: false,    // 編集権なしでDriveファイルを開いている状態
   dirty: false,
   readOnly: false,
   activeTab: "basic_info",

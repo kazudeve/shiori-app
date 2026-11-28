@@ -69,6 +69,11 @@ async function saveProject(asNew){
     showModal("タイトルが必要です", "<p>基本情報のタイトルが未入力です。タイトルを入力してから保存してください。</p>", [{label:"閉じる"}]);
     state.activeTab = "basic_info"; render(); return;
   }
+  if (state.driveFileId){
+    var driveResult = await saveToDriveFlow();
+    if (driveResult !== "local") return;
+    // "local" の場合はこのまま端末への保存に進む
+  }
   var text = serialized();
   if (!asNew && state.fileHandle && state.fileHandle.createWritable){
     try {
@@ -188,7 +193,7 @@ async function openFromDriveLink(linkText){
 async function openFromDriveById(id){
   showModal("読み込み中", "<p>Google Driveからファイルを取得しています…</p>", []);
   try {
-    var metaRes = await fetch("https://www.googleapis.com/drive/v3/files/" + encodeURIComponent(id) + "?fields=name,mimeType&key=" + DRIVE_API_KEY);
+    var metaRes = await fetch("https://www.googleapis.com/drive/v3/files/" + encodeURIComponent(id) + "?fields=name,mimeType,modifiedTime,capabilities&key=" + DRIVE_API_KEY);
     if (!metaRes.ok) throw driveHttpError(metaRes.status);
     var meta = await metaRes.json();
     if (meta.mimeType === "application/vnd.google-apps.folder"){
@@ -203,6 +208,9 @@ async function openFromDriveById(id){
     if (loadFromText(text, null, meta.name || "Driveのファイル")){
       saveDriveSource(id, meta.name || "");
       state.driveSourceClean = true;
+      state.driveFileId = id;
+      state.driveModifiedTime = meta.modifiedTime || "";
+      if (driveTokenValid()) refreshDriveAccess();
     }
   } catch(e){
     closeModal();
@@ -227,6 +235,7 @@ function loadFromText(text, handle, name){
     state.data = normalized;
     state.fileHandle = handle || null;
     state.fileName = name || "";
+    state.driveFileId = null; state.driveModifiedTime = ""; state.driveCanEdit = null; state.driveViewOnly = false;
     state.pdfEntries = buildPdfEntries();
     markDirty(); setFileLabel();
     if (state.readOnly){
@@ -245,9 +254,181 @@ function newProject(){
   confirmModal("新規プロジェクト", "<p>現在の内容を破棄して、空のプロジェクトを作成します。未保存の変更がある場合は先に保存してください。</p>", function(){
     state.data = emptyProject();
     state.fileHandle = null; state.fileName = ""; state.readOnly = false;
+    state.driveFileId = null; state.driveModifiedTime = ""; state.driveCanEdit = null; state.driveViewOnly = false;
     state.pdfEntries = buildPdfEntries();
     state.activeTab = "basic_info";
     markDirty(); setFileLabel(); render();
   });
 }
 
+
+/* ============ Googleログイン / Driveへの保存（方式A：実権はDriveの共有設定） ============ */
+var OAUTH_CLIENT_ID = "640304500735-s09nnl1f6ar1c1dpf44moane13slpvqo.apps.googleusercontent.com";
+var DRIVE_SCOPE = "https://www.googleapis.com/auth/drive.file email";
+var driveAccessToken = null;
+var driveTokenExpiresAt = 0;
+var driveUserEmail = "";
+var tokenClient = null;
+var pendingTokenResolve = null;
+function driveTokenValid(){ return !!driveAccessToken && Date.now() < driveTokenExpiresAt - 30000; }
+function requestDriveToken(interactive){
+  return new Promise(function(resolve){
+    if (driveTokenValid()){ resolve(driveAccessToken); return; }
+    if (!window.google || !google.accounts || !google.accounts.oauth2){
+      showModal("準備ができていません", "<p>Googleログインの読み込みが終わっていません。通信環境を確認して、少し待ってからもう一度お試しください。</p>", [{label:"閉じる"}]);
+      resolve(null); return;
+    }
+    try {
+      if (!tokenClient){
+        tokenClient = google.accounts.oauth2.initTokenClient({
+          client_id: OAUTH_CLIENT_ID,
+          scope: DRIVE_SCOPE,
+          callback: function(resp){
+            var r = pendingTokenResolve; pendingTokenResolve = null;
+            if (resp && resp.access_token){
+              driveAccessToken = resp.access_token;
+              driveTokenExpiresAt = Date.now() + (resp.expires_in ? resp.expires_in * 1000 : 3600000);
+              if (r) r(driveAccessToken);
+            } else if (r) r(null);
+          },
+          error_callback: function(){
+            var r = pendingTokenResolve; pendingTokenResolve = null;
+            if (r) r(null);
+          }
+        });
+      }
+      pendingTokenResolve = resolve;
+      tokenClient.requestAccessToken({ prompt: interactive ? "consent" : "" });
+    } catch(e){ resolve(null); }
+  });
+}
+async function fetchDriveUserEmail(){
+  if (!driveTokenValid()) return;
+  try {
+    var r = await fetch("https://www.googleapis.com/oauth2/v3/userinfo", { headers: { Authorization: "Bearer " + driveAccessToken } });
+    if (r.ok){ var j = await r.json(); driveUserEmail = j.email || ""; }
+  } catch(e){}
+}
+async function loginToGoogle(){
+  var tok = await requestDriveToken(true);
+  if (!tok){ showModal("ログインできませんでした", "<p>Googleログインが完了しませんでした。もう一度お試しください。</p>", [{label:"閉じる"}]); return; }
+  await fetchDriveUserEmail();
+  await refreshDriveAccess();
+  showModal("ログインしました", "<p>" + esc(driveUserEmail || "Googleアカウント") + " でログインしています。</p>", [{label:"閉じる"}]);
+}
+function logoutFromGoogle(){
+  if (driveAccessToken && window.google && google.accounts && google.accounts.oauth2){
+    try { google.accounts.oauth2.revoke(driveAccessToken, function(){}); } catch(e){}
+  }
+  driveAccessToken = null; driveTokenExpiresAt = 0; driveUserEmail = "";
+  state.driveCanEdit = null; state.driveViewOnly = false;
+  render();
+}
+async function fetchDriveMetaAuth(id){
+  var r = await fetch("https://www.googleapis.com/drive/v3/files/" + encodeURIComponent(id) + "?fields=name,mimeType,modifiedTime,capabilities", { headers: { Authorization: "Bearer " + driveAccessToken } });
+  if (r.status === 401){ driveAccessToken = null; driveTokenExpiresAt = 0; var e = new Error("token-expired"); e.tokenExpired = true; throw e; }
+  if (!r.ok) throw driveHttpError(r.status);
+  return r.json();
+}
+async function refreshDriveAccess(){
+  if (!driveTokenValid() || !state.driveFileId) return;
+  try {
+    var meta = await fetchDriveMetaAuth(state.driveFileId);
+    if (meta && meta.capabilities){
+      state.driveCanEdit = !!meta.capabilities.canEdit;
+      state.driveViewOnly = !state.driveCanEdit;
+    }
+    render();
+  } catch(e){ /* 判定できない場合は現状を維持する */ }
+}
+function buildAccountArea(){
+  var area = document.getElementById("accountArea"); if (!area) return;
+  area.innerHTML = "";
+  if (driveTokenValid()){
+    var p = document.createElement("p");
+    p.textContent = "ログイン中：" + (driveUserEmail || "Googleアカウント");
+    area.appendChild(p);
+    if (state.driveFileId){
+      var s = document.createElement("p"); s.className = "theme-note";
+      s.textContent = state.driveCanEdit === null ? "開いているDriveファイルの編集権限は未確認です。" : (state.driveCanEdit ? "開いているDriveファイルは編集できます（「保存」でDriveに上書きされます）。" : "開いているDriveファイルは閲覧のみです（編集権限がありません）。");
+      area.appendChild(s);
+    }
+    var b = document.createElement("button"); b.type = "button"; b.textContent = "ログアウト"; b.style.width = "100%";
+    b.addEventListener("click", function(){ closeMoreSheet(); logoutFromGoogle(); });
+    area.appendChild(b);
+  } else {
+    var b2 = document.createElement("button"); b2.type = "button"; b2.className = "primary"; b2.textContent = "Googleでログイン"; b2.style.width = "100%";
+    b2.addEventListener("click", function(){ closeMoreSheet(); loginToGoogle(); });
+    area.appendChild(b2);
+  }
+}
+/* Driveへの保存フロー。戻り値: "done"（処理完了） / "abort"（中止） / "local"（端末保存へ進む） */
+async function saveToDriveFlow(){
+  if (!driveTokenValid()){
+    return await new Promise(function(resolve){
+      showModal("Driveへの保存", "<p>Driveに保存するには、Googleログインが必要です。</p>", [
+        { label: "キャンセル", onClick: function(){ resolve("abort"); } },
+        { label: "この端末に保存", onClick: function(){ resolve("local"); } },
+        { label: "ログインして保存", primary: true, onClick: function(){
+            requestDriveToken(true).then(function(tok){
+              if (!tok){ showModal("ログインできませんでした", "<p>Googleログインが完了しませんでした。</p>", [{label:"閉じる"}]); resolve("abort"); return; }
+              fetchDriveUserEmail().then(function(){ saveToDriveFlow().then(resolve); });
+            });
+          } }
+      ]);
+    });
+  }
+  var meta;
+  try { meta = await fetchDriveMetaAuth(state.driveFileId); }
+  catch(e){
+    if (e && e.tokenExpired) return await saveToDriveFlow();
+    showModal("保存できませんでした", "<p>Driveのファイル情報を取得できませんでした。通信環境を確認してください。</p>", [{label:"閉じる"}]);
+    return "abort";
+  }
+  state.driveCanEdit = meta.capabilities ? !!meta.capabilities.canEdit : null;
+  state.driveViewOnly = state.driveCanEdit === false;
+  if (state.driveCanEdit === false){
+    render();
+    return await new Promise(function(resolve){
+      showModal("閲覧のみのファイルです", "<p>このファイルへの編集権限がないため、Driveへは保存できません。</p>", [
+        { label: "キャンセル", onClick: function(){ resolve("abort"); } },
+        { label: "この端末に保存", primary: true, onClick: function(){ resolve("local"); } }
+      ]);
+    });
+  }
+  if (meta.modifiedTime && state.driveModifiedTime && meta.modifiedTime !== state.driveModifiedTime){
+    return await new Promise(function(resolve){
+      showModal("ファイルが更新されています", "<p>このファイルは、開いた後にDrive側で更新されています。上書きすると、その更新内容は失われます（Driveの版履歴からは戻せます）。</p>", [
+        { label: "キャンセル", onClick: function(){ resolve("abort"); } },
+        { label: "この端末に保存", onClick: function(){ resolve("local"); } },
+        { label: "最新版を読み込む", onClick: function(){ var id = state.driveFileId; openFromDriveById(id); resolve("done"); } },
+        { label: "それでも上書きする", primary: true, onClick: function(){ uploadToDrive().then(resolve); } }
+      ]);
+    });
+  }
+  return await uploadToDrive();
+}
+async function uploadToDrive(){
+  try {
+    var r = await fetch("https://www.googleapis.com/upload/drive/v3/files/" + encodeURIComponent(state.driveFileId) + "?uploadType=media&fields=modifiedTime", {
+      method: "PATCH",
+      headers: { Authorization: "Bearer " + driveAccessToken, "Content-Type": "application/json" },
+      body: serialized()
+    });
+    if (r.status === 401){ driveAccessToken = null; driveTokenExpiresAt = 0; return await saveToDriveFlow(); }
+    if (!r.ok){ var err = new Error("upload failed"); err.status = r.status; throw err; }
+    var j = await r.json();
+    if (j && j.modifiedTime) state.driveModifiedTime = j.modifiedTime;
+    state.driveCanEdit = true; state.driveViewOnly = false;
+    markClean(); setFileLabel();
+    showModal("Driveに保存しました", "<p>「" + esc(state.fileName || "ファイル") + "」をGoogle Driveに上書き保存しました。</p>", [{label:"閉じる"}]);
+    return "done";
+  } catch(e){
+    if (e && (e.status === 403 || e.status === 404)){
+      showModal("Driveに保存できませんでした", "<p>このファイルは、アプリからの上書き保存の対象として認識されませんでした（権限スコープの制限の可能性があります）。当面は「この端末に保存」でダウンロードし、Driveへアップロードしてください。</p>", [{label:"閉じる"}]);
+    } else {
+      showModal("保存できませんでした", "<p>Driveへの保存に失敗しました。通信環境を確認して、もう一度お試しください。</p>", [{label:"閉じる"}]);
+    }
+    return "abort";
+  }
+}
