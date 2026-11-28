@@ -104,6 +104,21 @@ async function saveProject(asNew){
   showModal("ダウンロードで保存しました", "<p>ダウンロードフォルダなどにJSONが保存されます。保存されたファイルが正本です。</p>", [{label:"閉じる"}]);
 }
 async function openProject(){
+  showModal("JSONを開く",
+    "<p>ファイルから開くか、Google Driveの共有リンクから開けます。</p>" +
+    "<p style=\"margin-top:.7rem\"><label for=\"driveUrlInput\" style=\"font-weight:700\">Google Driveの共有リンク</label></p>" +
+    "<p><input type=\"url\" id=\"driveUrlInput\" placeholder=\"https://drive.google.com/file/d/...\" autocomplete=\"off\" style=\"width:100%;box-sizing:border-box\"></p>" +
+    "<p class=\"theme-note\">Drive側でファイルが「リンクを知っている全員（閲覧者）」に共有されている必要があります。リンクの代わりにファイルIDだけを貼っても開けます。</p>",
+    [
+      { label: "キャンセル" },
+      { label: "ファイルを選ぶ", onClick: function(){ openProjectFromFile(); } },
+      { label: "Driveリンクで開く", primary: true, onClick: function(){
+          var v = (document.getElementById("driveUrlInput") || {}).value || "";
+          openFromDriveLink(v);
+        } }
+    ]);
+}
+async function openProjectFromFile(){
   if (window.showOpenFilePicker){
     try {
       var handles = await window.showOpenFilePicker({
@@ -115,6 +130,56 @@ async function openProject(){
     } catch(e){ if (e && e.name==="AbortError") return; }
   }
   document.getElementById("fileInput").click();
+}
+/* ============ Google Drive共有リンクから開く ============ */
+/* APIキーは Google Cloud 側で「kazudeve.github.io からのアクセスのみ」「Drive API のみ」に制限済みの公開用キー */
+var DRIVE_API_KEY = "AIzaSyB7o1mhFkqATJZbJ3MFV3GnvifaKiRSwtM";
+function extractDriveFileId(text){
+  var s = (text || "").trim();
+  if (!s) return null;
+  var m = s.match(/drive\.google\.com\/file\/d\/([\w-]{10,})/);
+  if (m) return m[1];
+  m = s.match(/[?&]id=([\w-]{10,})/);
+  if (m) return m[1];
+  if (/^[\w-]{20,}$/.test(s)) return s;
+  return null;
+}
+async function openFromDriveLink(linkText){
+  var id = extractDriveFileId(linkText);
+  if (!id){
+    showModal("リンクを確認してください", "<p>Google Driveの共有リンクを貼ってください。ファイルIDだけでも開けます。</p>", [{label:"閉じる"}]);
+    return;
+  }
+  showModal("読み込み中", "<p>Google Driveからファイルを取得しています…</p>", []);
+  try {
+    var metaRes = await fetch("https://www.googleapis.com/drive/v3/files/" + encodeURIComponent(id) + "?fields=name,mimeType&key=" + DRIVE_API_KEY);
+    if (!metaRes.ok) throw driveHttpError(metaRes.status);
+    var meta = await metaRes.json();
+    if (meta.mimeType === "application/vnd.google-apps.folder"){
+      closeModal();
+      showModal("開けませんでした", "<p>フォルダのリンクのようです。JSONファイル自体の共有リンクを貼ってください。</p>", [{label:"閉じる"}]);
+      return;
+    }
+    var res = await fetch("https://www.googleapis.com/drive/v3/files/" + encodeURIComponent(id) + "?alt=media&key=" + DRIVE_API_KEY);
+    if (!res.ok) throw driveHttpError(res.status);
+    var text = await res.text();
+    closeModal();
+    loadFromText(text, null, meta.name || "Driveのファイル");
+  } catch(e){
+    closeModal();
+    if (e && e.drivePermission){
+      showModal("開けませんでした", "<p>ファイルにアクセスできませんでした。Google Drive側で、そのファイルが「リンクを知っている全員（閲覧者）」に共有されているか確認してください。</p>", [{label:"閉じる"}]);
+    } else if (e && e.driveHttp){
+      showModal("開けませんでした", "<p>Google Driveから取得できませんでした（エラー " + e.driveHttp + "）。時間をおいてもう一度お試しください。</p>", [{label:"閉じる"}]);
+    } else {
+      showModal("通信に失敗しました", "<p>Google Driveへの通信に失敗しました。接続を確認して、もう一度お試しください。</p>", [{label:"閉じる"}]);
+    }
+  }
+}
+function driveHttpError(status){
+  var e = new Error("Drive HTTP " + status);
+  if (status === 403 || status === 404) e.drivePermission = true; else e.driveHttp = status;
+  return e;
 }
 function loadFromText(text, handle, name){
   try {
