@@ -1,0 +1,604 @@
+{
+  "$defs": {
+    "basicInfo": {
+      "additionalProperties": true,
+      "properties": {
+        "endDate": {
+          "$ref": "#/$defs/dateStr"
+        },
+        "startDate": {
+          "$ref": "#/$defs/dateStr"
+        },
+        "subtitle": {
+          "$ref": "#/$defs/str"
+        },
+        "title": {
+          "$ref": "#/$defs/str"
+        }
+      },
+      "required": [
+        "title",
+        "subtitle",
+        "startDate",
+        "endDate"
+      ],
+      "type": "object"
+    },
+    "categoryBase": {
+      "additionalProperties": true,
+      "properties": {
+        "id": {
+          "minLength": 1,
+          "type": "string"
+        },
+        "title": {
+          "type": "string"
+        }
+      },
+      "required": [
+        "id",
+        "title",
+        "items"
+      ],
+      "type": "object"
+    },
+    "contentOfBudget": {
+      "additionalProperties": true,
+      "properties": {
+        "categories": {
+          "items": {
+            "allOf": [
+              {
+                "$ref": "#/$defs/categoryBase"
+              }
+            ],
+            "properties": {
+              "items": {
+                "items": {
+                  "$ref": "#/$defs/itemBudget"
+                },
+                "type": "array"
+              }
+            }
+          },
+          "type": "array"
+        }
+      },
+      "type": "object"
+    },
+    "contentOfLocations": {
+      "additionalProperties": true,
+      "properties": {
+        "categories": {
+          "items": {
+            "allOf": [
+              {
+                "$ref": "#/$defs/categoryBase"
+              }
+            ],
+            "properties": {
+              "items": {
+                "items": {
+                  "$ref": "#/$defs/itemLocation"
+                },
+                "type": "array"
+              }
+            }
+          },
+          "type": "array"
+        }
+      },
+      "type": "object"
+    },
+    "contentOfMeals": {
+      "additionalProperties": true,
+      "properties": {
+        "categories": {
+          "items": {
+            "allOf": [
+              {
+                "$ref": "#/$defs/categoryBase"
+              }
+            ],
+            "properties": {
+              "items": {
+                "items": {
+                  "$ref": "#/$defs/itemMeal"
+                },
+                "type": "array"
+              }
+            }
+          },
+          "type": "array"
+        }
+      },
+      "type": "object"
+    },
+    "contentOfMemo": {
+      "additionalProperties": true,
+      "properties": {
+        "categories": {
+          "items": {
+            "allOf": [
+              {
+                "$ref": "#/$defs/categoryBase"
+              }
+            ],
+            "properties": {
+              "items": {
+                "items": {
+                  "$ref": "#/$defs/itemMemo"
+                },
+                "type": "array"
+              }
+            }
+          },
+          "type": "array"
+        }
+      },
+      "type": "object"
+    },
+    "contentOfPacking": {
+      "additionalProperties": true,
+      "properties": {
+        "categories": {
+          "items": {
+            "allOf": [
+              {
+                "$ref": "#/$defs/categoryBase"
+              }
+            ],
+            "properties": {
+              "items": {
+                "items": {
+                  "$ref": "#/$defs/itemPacking"
+                },
+                "type": "array"
+              }
+            }
+          },
+          "type": "array"
+        }
+      },
+      "type": "object"
+    },
+    "contentOfParticipants": {
+      "additionalProperties": true,
+      "properties": {
+        "categories": {
+          "items": {
+            "allOf": [
+              {
+                "$ref": "#/$defs/categoryBase"
+              }
+            ],
+            "properties": {
+              "items": {
+                "items": {
+                  "$ref": "#/$defs/itemParticipant"
+                },
+                "type": "array"
+              }
+            }
+          },
+          "type": "array"
+        }
+      },
+      "type": "object"
+    },
+    "contentOfSchedule": {
+      "additionalProperties": true,
+      "properties": {
+        "categories": {
+          "items": {
+            "allOf": [
+              {
+                "$ref": "#/$defs/categoryBase"
+              }
+            ],
+            "properties": {
+              "items": {
+                "items": {
+                  "$ref": "#/$defs/itemSchedule"
+                },
+                "type": "array"
+              }
+            }
+          },
+          "type": "array"
+        }
+      },
+      "type": "object"
+    },
+    "contentOfTasks": {
+      "additionalProperties": true,
+      "properties": {
+        "categories": {
+          "items": {
+            "allOf": [
+              {
+                "$ref": "#/$defs/categoryBase"
+              }
+            ],
+            "properties": {
+              "items": {
+                "items": {
+                  "$ref": "#/$defs/itemTask"
+                },
+                "type": "array"
+              }
+            }
+          },
+          "type": "array"
+        }
+      },
+      "type": "object"
+    },
+    "dateStr": {
+      "description": "YYYY-MM-DD。未入力は空文字。",
+      "pattern": "^$|^[0-9]{4}-[0-9]{2}-[0-9]{2}$",
+      "type": "string"
+    },
+    "itemBudget": {
+      "additionalProperties": true,
+      "properties": {
+        "amount": {
+          "description": "円単位の0以上の整数。未入力はnull。",
+          "minimum": 0,
+          "type": [
+            "integer",
+            "null"
+          ]
+        },
+        "id": {
+          "minLength": 1,
+          "type": "string"
+        },
+        "name": {
+          "$ref": "#/$defs/str"
+        },
+        "note": {
+          "$ref": "#/$defs/str"
+        },
+        "payerId": {
+          "$ref": "#/$defs/refId"
+        },
+        "paymentStatus": {
+          "enum": [
+            0,
+            1
+          ],
+          "type": "integer"
+        },
+        "splitParticipantIds": {
+          "items": {
+            "type": "string"
+          },
+          "type": "array"
+        }
+      },
+      "required": [
+        "id"
+      ],
+      "type": "object"
+    },
+    "itemLocation": {
+      "additionalProperties": true,
+      "properties": {
+        "address": {
+          "$ref": "#/$defs/str"
+        },
+        "id": {
+          "minLength": 1,
+          "type": "string"
+        },
+        "name": {
+          "$ref": "#/$defs/str"
+        },
+        "note": {
+          "$ref": "#/$defs/str"
+        },
+        "url": {
+          "$ref": "#/$defs/str"
+        }
+      },
+      "required": [
+        "id"
+      ],
+      "type": "object"
+    },
+    "itemMeal": {
+      "additionalProperties": true,
+      "properties": {
+        "id": {
+          "minLength": 1,
+          "type": "string"
+        },
+        "ingredients": {
+          "description": "材料名の文字列リスト（MVP）。",
+          "items": {
+            "type": "string"
+          },
+          "type": "array"
+        },
+        "name": {
+          "$ref": "#/$defs/str"
+        },
+        "note": {
+          "$ref": "#/$defs/str"
+        },
+        "quantity": {
+          "description": "未入力はnull。",
+          "type": [
+            "number",
+            "null"
+          ]
+        },
+        "unit": {
+          "$ref": "#/$defs/str"
+        }
+      },
+      "required": [
+        "id"
+      ],
+      "type": "object"
+    },
+    "itemMemo": {
+      "additionalProperties": true,
+      "properties": {
+        "body": {
+          "$ref": "#/$defs/str"
+        },
+        "id": {
+          "minLength": 1,
+          "type": "string"
+        },
+        "priority": {
+          "description": "将来の拡張時は値域を広げる。",
+          "enum": [
+            0,
+            1
+          ],
+          "type": "integer"
+        },
+        "title": {
+          "$ref": "#/$defs/str"
+        }
+      },
+      "required": [
+        "id"
+      ],
+      "type": "object"
+    },
+    "itemPacking": {
+      "additionalProperties": true,
+      "properties": {
+        "assigneeId": {
+          "$ref": "#/$defs/refId"
+        },
+        "checked": {
+          "enum": [
+            0,
+            1
+          ],
+          "type": "integer"
+        },
+        "id": {
+          "minLength": 1,
+          "type": "string"
+        },
+        "name": {
+          "$ref": "#/$defs/str"
+        },
+        "note": {
+          "$ref": "#/$defs/str"
+        },
+        "quantity": {
+          "description": "未入力はnull。",
+          "type": [
+            "number",
+            "null"
+          ]
+        },
+        "unit": {
+          "$ref": "#/$defs/str"
+        }
+      },
+      "required": [
+        "id"
+      ],
+      "type": "object"
+    },
+    "itemParticipant": {
+      "additionalProperties": true,
+      "properties": {
+        "attendanceStatus": {
+          "enum": [
+            0,
+            1,
+            2
+          ],
+          "type": "integer"
+        },
+        "contact": {
+          "$ref": "#/$defs/str"
+        },
+        "id": {
+          "minLength": 1,
+          "type": "string"
+        },
+        "name": {
+          "$ref": "#/$defs/str"
+        },
+        "note": {
+          "$ref": "#/$defs/str"
+        }
+      },
+      "required": [
+        "id"
+      ],
+      "type": "object"
+    },
+    "itemSchedule": {
+      "additionalProperties": true,
+      "properties": {
+        "date": {
+          "$ref": "#/$defs/dateStr"
+        },
+        "description": {
+          "$ref": "#/$defs/str"
+        },
+        "endTime": {
+          "$ref": "#/$defs/timeStr"
+        },
+        "id": {
+          "minLength": 1,
+          "type": "string"
+        },
+        "location": {
+          "$ref": "#/$defs/str"
+        },
+        "locationId": {
+          "description": "場所アイテムへの参照（同期用）。未選択はnull。location/locationUrl は自由入力時の表示用に保持する。",
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "locationUrl": {
+          "$ref": "#/$defs/str"
+        },
+        "startTime": {
+          "$ref": "#/$defs/timeStr"
+        }
+      },
+      "required": [
+        "id"
+      ],
+      "type": "object"
+    },
+    "itemTask": {
+      "additionalProperties": true,
+      "properties": {
+        "assigneeId": {
+          "$ref": "#/$defs/refId"
+        },
+        "completed": {
+          "enum": [
+            0,
+            1
+          ],
+          "type": "integer"
+        },
+        "deadline": {
+          "$ref": "#/$defs/dateStr"
+        },
+        "id": {
+          "minLength": 1,
+          "type": "string"
+        },
+        "name": {
+          "$ref": "#/$defs/str"
+        },
+        "note": {
+          "$ref": "#/$defs/str"
+        }
+      },
+      "required": [
+        "id"
+      ],
+      "type": "object"
+    },
+    "refId": {
+      "description": "参加者ID参照。未選択はnull。",
+      "type": [
+        "string",
+        "null"
+      ]
+    },
+    "str": {
+      "description": "未入力は空文字。nullは使わない。",
+      "type": "string"
+    },
+    "timeStr": {
+      "description": "HH:mm。未入力は空文字。",
+      "pattern": "^$|^[0-9]{2}:[0-9]{2}$",
+      "type": "string"
+    }
+  },
+  "$id": "urn:shiori-app:schema:v1",
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "additionalProperties": true,
+  "description": "仕様書 v3 のセクション2・5に基づく正式スキーマ。保存時は9コンテンツすべてを含む形を正とする。読み込み時は不足コンテンツを補うため、本スキーマで不一致でも読み込み側で補完してよい。未知のフィールドは保持する（additionalProperties: true）。",
+  "properties": {
+    "project": {
+      "additionalProperties": true,
+      "properties": {
+        "contents": {
+          "additionalProperties": true,
+          "properties": {
+            "basic_info": {
+              "$ref": "#/$defs/basicInfo"
+            },
+            "budget": {
+              "$ref": "#/$defs/contentOfBudget"
+            },
+            "locations": {
+              "$ref": "#/$defs/contentOfLocations"
+            },
+            "meals": {
+              "$ref": "#/$defs/contentOfMeals"
+            },
+            "memo": {
+              "$ref": "#/$defs/contentOfMemo"
+            },
+            "packing_list": {
+              "$ref": "#/$defs/contentOfPacking"
+            },
+            "participants": {
+              "$ref": "#/$defs/contentOfParticipants"
+            },
+            "schedule": {
+              "$ref": "#/$defs/contentOfSchedule"
+            },
+            "tasks": {
+              "$ref": "#/$defs/contentOfTasks"
+            }
+          },
+          "required": [
+            "basic_info",
+            "schedule",
+            "packing_list",
+            "budget",
+            "participants",
+            "locations",
+            "tasks",
+            "meals",
+            "memo"
+          ],
+          "type": "object"
+        },
+        "id": {
+          "description": "プロジェクトID。アプリ生成時はUUID。",
+          "minLength": 1,
+          "type": "string"
+        }
+      },
+      "required": [
+        "id",
+        "contents"
+      ],
+      "type": "object"
+    },
+    "schemaVersion": {
+      "const": 1,
+      "type": "integer"
+    }
+  },
+  "required": [
+    "schemaVersion",
+    "project"
+  ],
+  "title": "しおり作成アプリ プロジェクトファイル v1（保存形式）",
+  "type": "object"
+}
