@@ -4,7 +4,8 @@ var BG_THEME_KEY = "shiori-bg-theme-v1";
 var BG_THEMES = [
   { id:"deep", name:"E. 深海グラデ × ガラス", desc:"深い青のグラデーションにすりガラス風カード、シアンのアクセント", prev:"linear-gradient(150deg,#0ea5e9,#0369a1 46%,#082f49)" },
   { id:"aurora", name:"D. オーロラ × ガラス", desc:"空色〜紫〜ピンクの明るいグラデーションに半透明カード", prev:"linear-gradient(150deg,#7dd3fc,#a78bfa 48%,#f9a8d4)" },
-  { id:"nuance", name:"F. ニュアンス・ミニマル", desc:"くすみベージュの背景に白カード、墨色の文字", prev:"linear-gradient(160deg,#e9e1d3,#ddd2bf)" }
+  { id:"nuance", name:"F. ニュアンス・ミニマル", desc:"くすみベージュの背景に白カード、墨色の文字", prev:"linear-gradient(160deg,#e9e1d3,#ddd2bf)" },
+  { id:"lucia", name:"G. ルシア", desc:"白と水色の水彩に金のラインと白狐のイラスト、白い半透明カード", prev:"url('assets/lucia-bg.jpg') center/cover no-repeat" }
 ];
 function currentBgTheme(){ var t = document.documentElement.getAttribute("data-theme"); return BG_THEMES.some(function(x){return x.id===t;}) ? t : "deep"; }
 function applyBgTheme(id){

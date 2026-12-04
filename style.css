@@ -225,7 +225,7 @@ p,h1,h2,h3,.summary,.statusline,.banner,.iname,.etitle,td,th{overflow-wrap:break
   .modal{padding:1rem .9rem}
 }
 
-/* ===== 背景テーマ（E 深海 / D オーロラ / F ニュアンス）＋スマホ向けレイアウト ===== */
+/* ===== 背景テーマ（E 深海 / D オーロラ / F ニュアンス / G ルシア）＋スマホ向けレイアウト ===== */
 :root, html[data-theme="deep"]{
   color-scheme: dark;
   --bg-grad: linear-gradient(150deg,#0ea5e9 0%,#0369a1 46%,#082f49 100%);
@@ -263,6 +263,25 @@ html[data-theme="nuance"]{
   --input-bg:#ffffff;
 }
 body{background:var(--bg-grad);background-attachment:fixed;min-height:100dvh}
+html[data-theme="lucia"]{
+  color-scheme: light;
+  --bg-grad: linear-gradient(160deg,#fdfefe 0%,#e6f1f8 100%);
+  --surface: rgba(255,255,255,.80); --surface2: rgba(255,255,255,.68);
+  --ink:#22405f; --ink2:#5d7d99; --line: rgba(125,165,205,.45);
+  --accent:#2b7bbb; --accent-strong:#1f639c; --accent-text:#1f639c;
+  --accent-soft: rgba(80,150,205,.16); --accent-ink:#ffffff; --teal:#2b7bbb; --link:#1f639c;
+  --warn-bg: rgba(255,251,235,.88); --warn-line:#c9a227; --danger:#b3372c; --chip: rgba(255,255,255,.65);
+  --shadow: 0 8px 28px rgba(70,110,150,.16); --shadow-sm: 0 2px 8px rgba(70,110,150,.12);
+  --header-bg: rgba(255,255,255,.75); --nav-bg: rgba(255,255,255,.85); --sheet-bg:#f8fcff;
+  --input-bg: rgba(255,255,255,.88);
+}
+html[data-theme="lucia"] body{
+  background-color:#e9f3f9;
+  background-image:url("assets/lucia-bg.jpg");
+  background-size:cover;
+  background-position:center;
+  background-repeat:no-repeat;
+}
 input,select,textarea{background:var(--input-bg)}
 header.toolbar{background:var(--header-bg);backdrop-filter:blur(18px) saturate(1.4);-webkit-backdrop-filter:blur(18px) saturate(1.4);border-bottom:1px solid var(--line);box-shadow:none;padding:.38rem .6rem .42rem}
 nav.tabs{display:none!important}
