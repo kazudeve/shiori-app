@@ -234,6 +234,27 @@ function templatePreviewSvg(id){
       + '<rect x="36" y="344" width="568" height="22" fill="#F1E6C8"/><rect x="36" y="366" width="568" height="18" fill="#FBF6E9"/>'
       + '</svg>';
   }
+  if (id==="lucia"){
+    return '<svg viewBox="0 0 640 400" role="img" aria-label="ルシアの見本" xmlns="http://www.w3.org/2000/svg">'
+      + '<image href="assets/lucia-bg.jpg" x="0" y="0" width="640" height="400" preserveAspectRatio="xMidYMid slice"/>'
+      + '<rect x="36" y="26" width="568" height="118" fill="rgba(255,255,255,0.62)" stroke="rgba(184,140,36,0.85)" stroke-width="1.5"/>'
+      + '<rect x="36" y="26" width="568" height="6" fill="#C9A227"/>'
+      + '<g stroke="#C9A227" stroke-width="3" stroke-linecap="round"><line x1="566" y1="44" x2="566" y2="76"/><line x1="550" y1="60" x2="582" y2="60"/><line x1="555" y1="49" x2="577" y2="71"/><line x1="577" y1="49" x2="555" y2="71"/></g><circle cx="592" cy="88" r="3" fill="#73A8E0"/>'
+      + '<text x="56" y="86" font-size="28" font-weight="700" fill="#1B3A5F" font-family="sans-serif">箱根温泉旅行</text>'
+      + '<text x="56" y="114" font-size="13" fill="#5B7390" font-family="sans-serif">2026-12-12 〜 2026-12-13 ・ 表紙イメージ</text>'
+      + '<rect x="22" y="158" width="596" height="224" fill="rgba(255,255,255,0.55)" stroke="rgba(184,140,36,0.5)"/>'
+      + '<g stroke="#C9A227" stroke-width="2.2" stroke-linecap="round"><line x1="56" y1="170" x2="56" y2="190"/><line x1="46" y1="180" x2="66" y2="180"/><line x1="49" y1="173" x2="63" y2="187"/><line x1="63" y1="173" x2="49" y2="187"/></g>'
+      + '<text x="72" y="186" font-size="16" font-weight="700" fill="#1B3A5F" font-family="sans-serif">スケジュール ｜ 1日目</text>'
+      + '<rect x="36" y="196" width="568" height="2" fill="rgba(101,133,171,0.55)"/><rect x="36" y="196" width="60" height="3.5" fill="#C9A227"/>'
+      + '<text x="52" y="230" font-size="13" fill="#1B3A5F" font-family="sans-serif">09:00　箱根湯本駅に集合</text>'
+      + '<text x="52" y="254" font-size="13" fill="#5B7390" font-family="sans-serif">10:30　大涌谷に移動</text>'
+      + '<g stroke="#73A8E0" stroke-width="2.2" stroke-linecap="round"><line x1="56" y1="276" x2="56" y2="296"/><line x1="46" y1="286" x2="66" y2="286"/><line x1="49" y1="279" x2="63" y2="293"/><line x1="63" y1="279" x2="49" y2="293"/></g>'
+      + '<text x="72" y="292" font-size="16" font-weight="700" fill="#1B3A5F" font-family="sans-serif">費用 ｜ 交通費</text>'
+      + '<rect x="36" y="302" width="568" height="2" fill="rgba(101,133,171,0.55)"/><rect x="36" y="302" width="60" height="3.5" fill="#73A8E0"/>'
+      + '<rect x="36" y="318" width="568" height="26" fill="#12294D"/><text x="52" y="336" font-size="12" font-weight="700" fill="#ffffff" font-family="sans-serif">参加者　　　　支払った合計　　負担する合計　　差額</text>'
+      + '<rect x="36" y="344" width="568" height="22" fill="rgba(237,245,252,0.85)"/><rect x="36" y="366" width="568" height="16" fill="rgba(255,255,255,0.7)"/>'
+      + '</svg>';
+  }
   return '<svg viewBox="0 0 640 400" role="img" aria-label="キャンプの見本" xmlns="http://www.w3.org/2000/svg">'
     + '<defs><linearGradient id="bgCamp" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#C7DBC2"/><stop offset="0.5" stop-color="#F2EFDD"/><stop offset="1" stop-color="#EBD9B8"/></linearGradient></defs>'
     + '<rect width="640" height="400" fill="url(#bgCamp)"/>'
@@ -500,7 +521,7 @@ async function generatePdf(){
 
   var PAGE_W = 595.28, PAGE_H = 841.89; /* A4縦 */
   var tplId = state.pdfTemplate || "camp";
-  if (["camp","resort","retro","deep","aurora","nuance"].indexOf(tplId) < 0) tplId = "camp";
+  if (["camp","resort","retro","deep","aurora","nuance","lucia"].indexOf(tplId) < 0) tplId = "camp";
   var WHITE = rgb(1,1,1);
   var INK, SUB, ACCENT, ACCENT_DARK, LINK, LIGHT, LINEC, PAGE_BG, COVER_BG, COVER_TEXT, COVER_META, TABLE_HEADER_BG;
   var MARK, MARK2, HEAD_INK;
@@ -588,6 +609,22 @@ async function generatePdf(){
     MARK = ACCENT;
     MARK2 = rgb(0.66,0.6,0.5);
     HEAD_INK = INK;
+  } else if (tplId==="lucia"){
+    INK = rgb(0.106,0.227,0.373); /* 濃紺 #1B3A5F */
+    SUB = rgb(0.36,0.46,0.58); /* 青みグレー */
+    ACCENT = rgb(0.72,0.55,0.14); /* 金（枠線用に少し深めた色） */
+    ACCENT_DARK = rgb(0.07,0.16,0.30); /* 濃紺 #12294D */
+    LINK = rgb(0.08,0.35,0.68);
+    LIGHT = rgb(0.93,0.96,0.99); /* 帯行：ごく淡い水色 */
+    LINEC = rgb(0.65,0.75,0.87); /* 淡い水色の罫 */
+    PAGE_BG = rgb(0.98,0.99,1);
+    BG_GRAD = [ {p:0, c:[0.97,0.985,1]}, {p:1, c:[0.88,0.93,0.99]} ]; /* 背景イラストが読めなかった場合のフォールバック：白→淡い水色 */
+    PAGE_PANEL = { color: WHITE, opacity: 0.55, border: rgb(0.79,0.64,0.15), borderOpacity: 0.55 }; /* 白の半透明面＋金の細枠 */
+    COVER_OP = 0.62;
+    COVER_BG = WHITE; COVER_TEXT = INK; COVER_META = SUB; TABLE_HEADER_BG = ACCENT_DARK;
+    MARK = rgb(0.79,0.64,0.15); /* 金 #C9A227 */
+    MARK2 = rgb(0.45,0.66,0.88); /* 水色 */
+    HEAD_INK = INK;
   } else {
     tplId = "camp";
     INK = rgb(0.231,0.184,0.165); /* 焦げ茶 #3B2F2A */
@@ -605,6 +642,14 @@ async function generatePdf(){
     MARK = ACCENT_DARK; /* 焚き火オレンジ */
     MARK2 = rgb(0.42,0.561,0.443); /* 苔色 #6B8F71 */
     HEAD_INK = ACCENT;
+  }
+  /* ルシア：背景イラスト（assets/lucia-bg.jpg）を全ページの地にする。読み込めなければ BG_GRAD にフォールバック */
+  var luciaImg = null;
+  if (tplId==="lucia"){
+    try {
+      var lres = await fetch("assets/lucia-bg.jpg");
+      if (lres.ok) luciaImg = await doc.embedJpg(await lres.arrayBuffer());
+    } catch(e){ luciaImg = null; }
   }
   /* グラデーション補間（t=0がページ上端、1が下端） */
   function gradRgb(t){
@@ -974,7 +1019,12 @@ async function generatePdf(){
   allPages.forEach(function(pg, pageIdx){
     var d = dims(pg.scale), M = d.M, CW = d.CW, TOP = d.TOP;
     var page = doc.addPage([PAGE_W, PAGE_H]);
-    if (BG_GRAD){
+    if (luciaImg){
+      /* 背景イラストを全面に敷く：縦横比を保ったままページ全体を覆い、白狐が右下に来るよう右端・下端を基準に配置する */
+      var iScale = Math.max(PAGE_W / luciaImg.width, PAGE_H / luciaImg.height);
+      var iW = luciaImg.width * iScale, iH = luciaImg.height * iScale;
+      page.drawImage(luciaImg, { x: PAGE_W - iW, y: 0, width: iW, height: iH });
+    } else if (BG_GRAD){
       /* 全ページにグラデーション背景を敷く（pdf-libにグラデーション塗りがないため帯状に分割して近似） */
       var BANDS = 56, bandH = PAGE_H / BANDS;
       for (var bi3 = 0; bi3 < BANDS; bi3++){
@@ -1063,6 +1113,18 @@ async function generatePdf(){
         try { page.drawCircle({ x:cx+8*u, y:baseY+6*u, size:1.5*u, color:MARK }); } catch(e){}
         try { page.drawCircle({ x:cx-9*u, y:baseY+5*u, size:1.2*u, color:MARK2 }); } catch(e){}
         line(cx-11*u, baseY+1*u, cx+11*u, baseY+1*u, 1.1*u, LINEC);
+      } else if (tplId==="lucia"){
+        /* ルシア：金のきらめき（四芒星）と水色の小さなきらめき */
+        function sparkL(sx, sy, r, col){
+          line(sx, sy-r, sx, sy+r, 1.6*u, col);
+          line(sx-r, sy, sx+r, sy, 1.6*u, col);
+          line(sx-r*0.45, sy-r*0.45, sx+r*0.45, sy+r*0.45, 1.1*u, col);
+          line(sx-r*0.45, sy+r*0.45, sx+r*0.45, sy-r*0.45, 1.1*u, col);
+        }
+        sparkL(cx-3*u, baseY+12.5*u, 5.2*u, MARK);
+        sparkL(cx+7.5*u, baseY+16.5*u, 3*u, MARK2);
+        try { page.drawCircle({ x:cx+8*u, y:baseY+6*u, size:1.4*u, color:MARK }); } catch(e){}
+        line(cx-11*u, baseY+1*u, cx+11*u, baseY+1*u, 1.1*u, LINEC);
       } else if (tplId==="nuance"){
         /* ニュアンス：丸と水平線だけのミニマル */
         try { page.drawCircle({ x:cx, y:baseY+13*u, size:4.6*u, color:MARK2 }); } catch(e){}
@@ -1103,6 +1165,10 @@ async function generatePdf(){
         } else if (tplId==="nuance"){
           page.drawRectangle({ x:M, y:topY - b.h, width:CW, height:b.h, color:COVER_BG, opacity:COVER_OP, borderColor:ACCENT, borderWidth:1.2 });
           page.drawRectangle({ x:M, y:topY - 3.5 * pg.scale, width:CW, height:3.5 * pg.scale, color:ACCENT });
+        } else if (tplId==="lucia"){
+          /* 白の半透明カード＋金の細枠、上辺に金の帯 */
+          page.drawRectangle({ x:M, y:topY - b.h, width:CW, height:b.h, color:COVER_BG, opacity:COVER_OP, borderColor:ACCENT, borderWidth:1.2, borderOpacity:0.85 });
+          page.drawRectangle({ x:M, y:topY - 4.5 * pg.scale, width:CW, height:4.5 * pg.scale, color:MARK });
         } else { /* retro：二重罫のポスター風フレーム */
           page.drawRectangle({ x:M, y:topY - b.h, width:CW, height:b.h, color:COVER_BG, opacity:COVER_OP, borderColor:ACCENT, borderWidth:1.6 });
           var ix = M + 4.5 * pg.scale, iy = topY - b.h + 4.5 * pg.scale, iw = CW - 9 * pg.scale, ih = b.h - 9 * pg.scale;
